@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Обрано для встановлення: %1$s</string>
         <string name="settings_section_appearance">Зовнішній вигляд</string>
     <string name="settings_section_releases">Оформлення релізів</string>
+    <string name="settings_section_test">Тестові налаштування</string>
+    <string name="settings_test_emulate_broken_title">Емулювати некоректний пристрій</string>
+    <string name="settings_test_emulate_broken_desc">Вважати, що автовизначення повернуло generic_arm64 — в установнику зʼявиться ручний вибір пристрою (issue #12). На прошивку не впливає, доки пристрій не вибрано.</string>
     <string name="settings_show_banner_collapsed_title">Банер у згорнутих картках</string>
     <string name="settings_show_banner_collapsed_desc">Показувати обкладинку релізу на згорнутих картках</string>
     <string name="settings_collapse_h2_title">Секції ## як спойлери</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Touch-модулі (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Мін. вільний залишок (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Тип розкладки ramdisk</string>
+    <string name="install_device_title">Цільовий пристрій (--device)</string>
+    <string name="install_device_detected">Виявлено: %1$s</string>
+    <string name="install_device_unreliable_warn">Автовизначення повернуло «%1$s», якого немає в цьому бандлі. Виберіть пристрій вручну — перевірка за бандлом зберігається.</string>
+    <string name="install_device_manual_toggle_title">Вибрати пристрій вручну</string>
+    <string name="install_device_manual_toggle_desc">Перевизначити автовизначення коднеймом із цього бандла</string>
+    <string name="install_device_select_hint">Виберіть коднейм пристрою</string>
+    <string name="install_device_from_bundle">З бандла (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">Пристрою «%1$s» немає в цьому бандлі. Виберіть коднейм із .lgz-модулів бандла.</string>
+    <string name="action_select_device">Вибрати пристрій</string>
     <string name="action_start_flash">Почати прошивку</string>
     <string name="action_build_and_save_downloads">Зібрати та зберегти в Завантаження</string>
     <string name="action_reboot_recovery">Перезавантажити в рекавері</string>

@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Seleccionado para instalar: %1$s</string>
         <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_section_releases">Diseño de lanzamientos</string>
+    <string name="settings_section_test">Ajustes de prueba</string>
+    <string name="settings_test_emulate_broken_title">Simular detección de dispositivo incorrecta</string>
+    <string name="settings_test_emulate_broken_desc">Fingir que la detección automática devolvió generic_arm64: el instalador mostrará la selección manual de dispositivo (issue n.º 12). No afecta al flasheo hasta elegir un dispositivo.</string>
     <string name="settings_show_banner_collapsed_title">Banner en tarjetas contraídas</string>
     <string name="settings_show_banner_collapsed_desc">Mostrar la imagen de portada en tarjetas contraídas</string>
     <string name="settings_collapse_h2_title">Encabezados ## como spoilers</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Módulos táctiles (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Espacio libre mín. (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Tipo de diseño del ramdisk</string>
+    <string name="install_device_title">Dispositivo de destino (--device)</string>
+    <string name="install_device_detected">Detectado: %1$s</string>
+    <string name="install_device_unreliable_warn">La detección automática devolvió «%1$s», que no está en este paquete. Elige tu dispositivo manualmente — la validación contra el paquete sigue activa.</string>
+    <string name="install_device_manual_toggle_title">Elegir dispositivo manualmente</string>
+    <string name="install_device_manual_toggle_desc">Anular la detección automática con un nombre en clave de este paquete</string>
+    <string name="install_device_select_hint">Seleccionar nombre en clave del dispositivo</string>
+    <string name="install_device_from_bundle">Del paquete (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">El dispositivo «%1$s» no está en este paquete. Elige un nombre en clave de los módulos .lgz del paquete.</string>
+    <string name="action_select_device">Elegir dispositivo</string>
     <string name="action_start_flash">Iniciar flasheo</string>
     <string name="action_build_and_save_downloads">Compilar y guardar en Descargas</string>
     <string name="action_reboot_recovery">Reiniciar en recovery</string>

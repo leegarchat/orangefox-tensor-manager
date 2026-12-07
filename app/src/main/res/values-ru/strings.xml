@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Выбрано для установки: %1$s</string>
         <string name="settings_section_appearance">Внешний вид</string>
     <string name="settings_section_releases">Оформление релизов</string>
+    <string name="settings_section_test">Тестовые настройки</string>
+    <string name="settings_test_emulate_broken_title">Эмулировать некорректное устройство</string>
+    <string name="settings_test_emulate_broken_desc">Считать, что автодетект вернул generic_arm64 — в установщике появится ручной выбор устройства (issue #12). На прошивку не влияет, пока устройство не выбрано.</string>
     <string name="settings_show_banner_collapsed_title">Баннер в закрытых карточках</string>
     <string name="settings_show_banner_collapsed_desc">Показывать шапку-картинку релиза в свёрнутом виде карточки</string>
     <string name="settings_collapse_h2_title">Секции ## как спойлеры</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Touch-модули (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Мин. свободный остаток (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Тип раскладки рамдиска</string>
+    <string name="install_device_title">Целевое устройство (--device)</string>
+    <string name="install_device_detected">Определено: %1$s</string>
+    <string name="install_device_unreliable_warn">Автодетект вернул «%1$s», которого нет в этом бандле. Выберите устройство вручную — проверка по бандлу сохраняется.</string>
+    <string name="install_device_manual_toggle_title">Выбрать устройство вручную</string>
+    <string name="install_device_manual_toggle_desc">Переопределить автодетект коднеймом из этого бандла</string>
+    <string name="install_device_select_hint">Выберите коднейм устройства</string>
+    <string name="install_device_from_bundle">Из бандла (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">Устройства «%1$s» нет в этом бандле. Выберите коднейм из .lgz-модулей бандла.</string>
+    <string name="action_select_device">Выбрать устройство</string>
     <string name="action_start_flash">Начать прошивку</string>
     <string name="action_build_and_save_downloads">Собрать и сохранить в Загрузки</string>
     <string name="action_reboot_recovery">Перезагрузить в рекавери</string>

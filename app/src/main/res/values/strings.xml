@@ -37,6 +37,9 @@
     <string name="asset_install_queued">Selected for installation: %1$s</string>
         <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_releases">Release Posts</string>
+    <string name="settings_section_test">Test settings</string>
+    <string name="settings_test_emulate_broken_title">Emulate broken device detection</string>
+    <string name="settings_test_emulate_broken_desc">Pretend auto-detection returned generic_arm64, so the manual device picker appears in the installer (issue #12). No flashing behavior changes until you pick a device.</string>
     <string name="settings_show_banner_collapsed_title">Banner in collapsed cards</string>
     <string name="settings_show_banner_collapsed_desc">Display the release cover image on closed cards in the list</string>
     <string name="settings_collapse_h2_title">Format ## headers as spoilers</string>
@@ -103,6 +106,15 @@
     <string name="install_touch_modules_title">Touch modules (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Min free space (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Ramdisk layout type</string>
+    <string name="install_device_title">Target device (--device)</string>
+    <string name="install_device_detected">Detected: %1$s</string>
+    <string name="install_device_unreliable_warn">Auto-detection returned “%1$s”, which is not in this bundle. Pick your device manually — validation against the bundle is still enforced.</string>
+    <string name="install_device_manual_toggle_title">Choose device manually</string>
+    <string name="install_device_manual_toggle_desc">Override auto-detection with a codename from this bundle</string>
+    <string name="install_device_select_hint">Select device codename</string>
+    <string name="install_device_from_bundle">From bundle (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">Device “%1$s” is not in this bundle. Pick a codename from the bundle’s .lgz modules.</string>
+    <string name="action_select_device">Select device</string>
     <string name="action_start_flash">Start flashing</string>
     <string name="action_build_and_save_downloads">Build and save to Downloads</string>
     <string name="action_reboot_recovery">Reboot to recovery</string>

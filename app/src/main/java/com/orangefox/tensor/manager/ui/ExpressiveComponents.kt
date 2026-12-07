@@ -17,6 +17,8 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -53,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -167,6 +170,80 @@ fun <T> ExpressiveSegmentedRow(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Inline vertical radio list (PixelExtraParts RadioSelectionGroup concept):
+ * no popup — every option is a row, the selected one gets a
+ * secondaryContainer highlight plus an animated check mark.
+ */
+@Composable
+fun <T> ExpressiveRadioList(
+    options: List<T>,
+    selected: T?,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    labelProvider: @Composable (T) -> String = { it.toString() },
+    enabled: Boolean = true,
+) {
+    val haptics = LocalHapticFeedback.current
+    val contentAlpha = if (enabled) 1f else 0.4f
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            val targetContainer = if (isSelected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                Color.Transparent
+            }
+            val backgroundColor by animateColorAsState(
+                targetValue = targetContainer,
+                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                label = "RadioBg",
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(backgroundColor)
+                    .clickable(enabled = enabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onSelect(option)
+                    }
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .alpha(contentAlpha),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = labelProvider(option),
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                AnimatedVisibility(
+                    visible = isSelected,
+                    modifier = Modifier.padding(start = 12.dp),
+                    enter = scaleIn(tween(220, easing = FastOutSlowInEasing)) + fadeIn(tween(180)),
+                    exit = scaleOut(tween(160, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
+                ) {
+                    Text(
+                        text = "✓",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }
@@ -335,12 +412,23 @@ fun ExpandableGroupCard(
     subtitle: String? = null,
     keyTag: String = title,
     modifier: Modifier = Modifier,
+    expanded: Boolean? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    var expanded by rememberSaveable(keyTag) { mutableStateOf(false) }
+    var internalExpanded by rememberSaveable(keyTag) { mutableStateOf(false) }
+    val isExpanded = expanded ?: internalExpanded
+    fun toggle() {
+        val next = !isExpanded
+        if (expanded != null) {
+            onExpandedChange?.invoke(next)
+        } else {
+            internalExpanded = next
+        }
+    }
     val groupHaptics = LocalHapticFeedback.current
     val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
+        targetValue = if (isExpanded) 180f else 0f,
         animationSpec = tween(220, easing = FastOutSlowInEasing),
         label = "GroupChevron",
     )
@@ -361,7 +449,7 @@ fun ExpandableGroupCard(
                     .fillMaxWidth()
                     .clickable {
                         groupHaptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        expanded = !expanded
+                        toggle()
                     }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -389,7 +477,7 @@ fun ExpandableGroupCard(
                 )
             }
             AnimatedVisibility(
-                visible = expanded,
+                visible = isExpanded,
                 enter = expandVertically(tween(240, easing = FastOutSlowInEasing)) + fadeIn(tween(180)),
                 exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
             ) {

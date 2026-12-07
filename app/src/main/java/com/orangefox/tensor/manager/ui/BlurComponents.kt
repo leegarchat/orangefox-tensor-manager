@@ -59,6 +59,9 @@ class GraphicsLayerRecordingState(
     val sharedBlurNode: RenderNode? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RenderNode("SharedFullScreenBlur") else null
     var lastAppliedBlurRadius: Float = -1f
+
+    var contentBounds by mutableStateOf(Rect.Zero)
+        internal set
 }
 
 @Composable
@@ -78,7 +81,18 @@ fun Modifier.recordLayer(
 ): Modifier = composed {
     val canvasHolder = remember { CanvasHolder() }
 
-    this.drawWithContent {
+    this
+        .onPlaced { coords ->
+            val b = coords.unclippedBoundsInRoot()
+            if (b.width > 1f && b.height > 1f) state.contentBounds = b
+        }
+        .onGloballyPositioned { coords ->
+            if (coords.isAttached) {
+                val b = coords.unclippedBoundsInRoot()
+                if (b.width > 1f && b.height > 1f) state.contentBounds = b
+            }
+        }
+        .drawWithContent {
         val w = size.width.toInt()
         val h = size.height.toInt()
         if (w > 0 && h > 0) {
@@ -180,6 +194,31 @@ private fun Modifier.renderLayerAt(
         native.restoreToCount(saveCount)
     }
 }
+
+/**
+ * Renders a cutout (mask) from the already prepared [state.sharedBlurNode],
+ * aligned 1:1 with the screen (ported from the reference implementation).
+ */
+fun Modifier.cardFlightBlurMask(
+    state: GraphicsLayerRecordingState,
+    coordsProvider: () -> androidx.compose.ui.layout.LayoutCoordinates?,
+): Modifier = this
+    .graphicsLayer { clip = true }
+    .drawBehind {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@drawBehind
+        val blurNode = state.sharedBlurNode ?: return@drawBehind
+        if (!blurNode.hasDisplayList()) return@drawBehind
+        val coords = coordsProvider()?.takeIf { it.isAttached } ?: return@drawBehind
+        val pos = coords.boundsInRoot().topLeft
+        val srcOrigin = state.contentBounds.topLeft
+        drawIntoCanvas { canvas ->
+            val native = canvas.nativeCanvas
+            val saveCount = native.save()
+            native.translate(srcOrigin.x - pos.x, srcOrigin.y - pos.y)
+            native.drawRenderNode(blurNode)
+            native.restoreToCount(saveCount)
+        }
+    }
 
 /**
  * Uniform frosted veil: keeps [minVeilAlpha] at high blur to remove blotchiness

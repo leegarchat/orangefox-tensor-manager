@@ -290,6 +290,9 @@ fun Root(
                 rootMissingNotice = true
             }
         }
+        // Persisted test emulation only takes effect while the global gate is on.
+        RootInstallerEngine.emulateBrokenDevice =
+            RootInstallerEngine.isTestSettingsEnabled(context) && docsPrefs.emulateBrokenDevice
     }
     if (rootMissingNotice) {
         AlertDialog(
@@ -824,6 +827,8 @@ fun Root(
 
                 // Concentric 6.dp inset on all sides:
                 // capsule height is 46.dp, corner radius always exactly follows the outer contour.
+                // Press = preview only (pill follows the finger), release = commit:
+                // the screen switches only after the finger lifts.
                 Row(
                     modifier = Modifier
                         .padding(6.dp)
@@ -833,12 +838,9 @@ fun Root(
                                 isDockPressed = true
                                 val initialHit = resolveTabAtX(down.position.x)
                                 pressedTab = initialHit
-                                if (initialHit != null && initialHit != tab) {
-                                    selectTabFromGesture(initialHit)
-                                } else {
-                                    dockHaptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                }
+                                dockHaptics.performHapticFeedback(HapticFeedbackType.ContextClick)
 
+                                var releaseHit: Tab? = initialHit
                                 try {
                                     while (true) {
                                         val event = awaitPointerEvent()
@@ -846,9 +848,14 @@ fun Root(
                                             ?: event.changes.firstOrNull()
                                         if (change == null || !change.pressed) break
                                         val hit = resolveTabAtX(change.position.x)
-                                        pressedTab = hit
-                                        if (hit != null && hit != tab) {
-                                            selectTabFromGesture(hit)
+                                        if (hit != releaseHit) {
+                                            releaseHit = hit
+                                            pressedTab = hit
+                                            if (hit != null && hit != tab) {
+                                                dockHaptics.performHapticFeedback(
+                                                    HapticFeedbackType.TextHandleMove,
+                                                )
+                                            }
                                         }
                                         change.consume()
                                     }
@@ -856,13 +863,19 @@ fun Root(
                                     isDockPressed = false
                                     pressedTab = null
                                 }
+                                val targetTab = releaseHit
+                                if (targetTab != null && targetTab != tab) {
+                                    selectTabFromGesture(targetTab)
+                                }
                             }
                         },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Tab.entries.forEach { t ->
-                        val selected = t == tab
+                        // During touch the pill previews the finger position;
+                        // the committed tab only changes on release.
+                        val selected = t == (if (isDockPressed) (pressedTab ?: tab) else tab)
                         val isFingerHere = pressedTab == t && isDockPressed
 
                         val itemScale by animateFloatAsState(

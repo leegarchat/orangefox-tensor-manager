@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Zur Installation ausgewählt: %1$s</string>
         <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_section_releases">Release-Darstellung</string>
+    <string name="settings_section_test">Testeinstellungen</string>
+    <string name="settings_test_emulate_broken_title">Fehlerhafte Geräteerkennung simulieren</string>
+    <string name="settings_test_emulate_broken_desc">So tun, als hätte die Auto-Erkennung generic_arm64 geliefert — im Installer erscheint die manuelle Geräteauswahl (Issue #12). Kein Einfluss aufs Flashen, bis ein Gerät gewählt wird.</string>
     <string name="settings_show_banner_collapsed_title">Banner in eingeklappten Karten</string>
     <string name="settings_show_banner_collapsed_desc">Cover-Bild auf eingeklappten Karten anzeigen</string>
     <string name="settings_collapse_h2_title">##-Überschriften als Spoiler</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Touch-Module (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Min. freier Speicher (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Ramdisk-Layout-Typ</string>
+    <string name="install_device_title">Zielgerät (--device)</string>
+    <string name="install_device_detected">Erkannt: %1$s</string>
+    <string name="install_device_unreliable_warn">Automatische Erkennung ergab „%1$s“, das nicht in diesem Bundle enthalten ist. Wähle dein Gerät manuell — die Prüfung gegen das Bundle bleibt aktiv.</string>
+    <string name="install_device_manual_toggle_title">Gerät manuell wählen</string>
+    <string name="install_device_manual_toggle_desc">Automatische Erkennung mit einem Codenamen aus diesem Bundle überschreiben</string>
+    <string name="install_device_select_hint">Geräte-Codename wählen</string>
+    <string name="install_device_from_bundle">Aus Bundle (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">Gerät „%1$s“ ist nicht in diesem Bundle. Wähle einen Codenamen aus den .lgz-Modulen des Bundles.</string>
+    <string name="action_select_device">Gerät wählen</string>
     <string name="action_start_flash">Flashen starten</string>
     <string name="action_build_and_save_downloads">Bauen und in Downloads speichern</string>
     <string name="action_reboot_recovery">In Recovery neu starten</string>

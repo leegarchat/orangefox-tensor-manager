@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Sélectionné pour installation : %1$s</string>
         <string name="settings_section_appearance">Apparence</string>
     <string name="settings_section_releases">Présentation des versions</string>
+    <string name="settings_section_test">Réglages de test</string>
+    <string name="settings_test_emulate_broken_title">Simuler une détection d’appareil incorrecte</string>
+    <string name="settings_test_emulate_broken_desc">Faire comme si la détection auto avait renvoyé generic_arm64 : le choix manuel de l’appareil apparaît dans l’installateur (issue n° 12). Aucun effet sur le flash tant qu’aucun appareil n’est choisi.</string>
     <string name="settings_show_banner_collapsed_title">Bannière dans les cartes réduites</string>
     <string name="settings_show_banner_collapsed_desc">Afficher l’image de couverture sur les cartes réduites</string>
     <string name="settings_collapse_h2_title">En-têtes ## en spoilers</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Modules tactiles (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Espace libre min (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Type de disposition du ramdisk</string>
+    <string name="install_device_title">Appareil cible (--device)</string>
+    <string name="install_device_detected">Détecté : %1$s</string>
+    <string name="install_device_unreliable_warn">La détection automatique a renvoyé « %1$s », qui ne figure pas dans ce bundle. Choisis ton appareil manuellement — la validation par rapport au bundle reste appliquée.</string>
+    <string name="install_device_manual_toggle_title">Choisir l’appareil manuellement</string>
+    <string name="install_device_manual_toggle_desc">Remplacer la détection automatique par un nom de code de ce bundle</string>
+    <string name="install_device_select_hint">Sélectionner le nom de code de l’appareil</string>
+    <string name="install_device_from_bundle">Depuis le bundle (%1$d) : %2$s</string>
+    <string name="install_device_not_in_bundle">L’appareil « %1$s » ne figure pas dans ce bundle. Choisis un nom de code parmi les modules .lgz du bundle.</string>
+    <string name="action_select_device">Choisir l’appareil</string>
     <string name="action_start_flash">Démarrer le flash</string>
     <string name="action_build_and_save_downloads">Compiler et enregistrer dans Téléchargements</string>
     <string name="action_reboot_recovery">Redémarrer en recovery</string>

@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -54,6 +55,7 @@ import com.orangefox.tensor.manager.R
 import com.orangefox.tensor.manager.ReleaseNotifyMode
 import com.orangefox.tensor.manager.ThemeMode
 import com.orangefox.tensor.manager.data.ReleaseCheckWorker
+import com.orangefox.tensor.manager.data.RootInstallerEngine
 
 @Composable
 internal fun SettingsScreen(
@@ -82,6 +84,18 @@ internal fun SettingsScreen(
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
     var showWipeConfirm by remember { mutableStateOf(false) }
+    // Test section is gated by the global setting `ofox.manager.test.settings` (=1/true).
+    val testPrefs = remember(context) { AppPrefs(context) }
+    val testSettingsVisible = remember(context) {
+        RootInstallerEngine.isTestSettingsEnabled(context)
+    }
+    var emulateBrokenDevice by remember {
+        mutableStateOf(testPrefs.emulateBrokenDevice)
+    }
+    LaunchedEffect(testSettingsVisible, emulateBrokenDevice) {
+        RootInstallerEngine.emulateBrokenDevice =
+            testSettingsVisible && emulateBrokenDevice
+    }
     // Link lists live in resources (string-array); order and names stay unchanged.
     val xdaThreads = remember(context) {
         context.resources.getStringArray(R.array.xda_thread_titles)
@@ -448,6 +462,37 @@ internal fun SettingsScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (testSettingsVisible) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_section_test),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.surfaceContainerLow.edgeOutline(), RoundedCornerShape(24.dp)),
+                    ) {
+                        Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                            SettingSwitchRow(
+                                title = stringResource(R.string.settings_test_emulate_broken_title),
+                                description = stringResource(R.string.settings_test_emulate_broken_desc),
+                                checked = emulateBrokenDevice,
+                                onCheckedChange = {
+                                    emulateBrokenDevice = it
+                                    testPrefs.emulateBrokenDevice = it
+                                },
+                            )
                         }
                     }
                 }

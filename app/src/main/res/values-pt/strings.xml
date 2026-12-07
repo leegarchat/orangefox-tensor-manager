@@ -38,6 +38,9 @@
     <string name="asset_install_queued">Selecionado para instalação: %1$s</string>
         <string name="settings_section_appearance">Aparência</string>
     <string name="settings_section_releases">Aparência dos lançamentos</string>
+    <string name="settings_section_test">Configurações de teste</string>
+    <string name="settings_test_emulate_broken_title">Simular detecção incorreta de dispositivo</string>
+    <string name="settings_test_emulate_broken_desc">Fingir que a detecção automática retornou generic_arm64 — o instalador mostra a seleção manual de dispositivo (issue nº 12). Não afeta a gravação até que um dispositivo seja escolhido.</string>
     <string name="settings_show_banner_collapsed_title">Banner em cartões recolhidos</string>
     <string name="settings_show_banner_collapsed_desc">Mostrar a imagem de capa em cartões recolhidos</string>
     <string name="settings_collapse_h2_title">Cabeçalhos ## como spoilers</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">Módulos de toque (--inject-lgz)</string>
     <string name="install_min_free_mb_title">Espaço livre mín. (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">Tipo de layout do ramdisk</string>
+    <string name="install_device_title">Dispositivo de destino (--device)</string>
+    <string name="install_device_detected">Detectado: %1$s</string>
+    <string name="install_device_unreliable_warn">A detecção automática retornou “%1$s”, que não está neste pacote. Escolha seu dispositivo manualmente — a validação contra o pacote continua ativa.</string>
+    <string name="install_device_manual_toggle_title">Escolher dispositivo manualmente</string>
+    <string name="install_device_manual_toggle_desc">Substituir a detecção automática por um codinome deste pacote</string>
+    <string name="install_device_select_hint">Selecionar codinome do dispositivo</string>
+    <string name="install_device_from_bundle">Do pacote (%1$d): %2$s</string>
+    <string name="install_device_not_in_bundle">O dispositivo “%1$s” não está neste pacote. Escolha um codinome dos módulos .lgz do pacote.</string>
+    <string name="action_select_device">Escolher dispositivo</string>
     <string name="action_start_flash">Iniciar gravação</string>
     <string name="action_build_and_save_downloads">Compilar e salvar em Downloads</string>
     <string name="action_reboot_recovery">Reiniciar em recovery</string>

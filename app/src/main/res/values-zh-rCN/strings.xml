@@ -38,6 +38,9 @@
     <string name="asset_install_queued">已选择安装：%1$s</string>
         <string name="settings_section_appearance">外观</string>
     <string name="settings_section_releases">发布内容样式</string>
+    <string name="settings_section_test">测试设置</string>
+    <string name="settings_test_emulate_broken_title">模拟错误的设备检测</string>
+    <string name="settings_test_emulate_broken_desc">假装自动检测返回了 generic_arm64，安装器中将出现手动选择设备（issue #12）。在选择设备之前不会影响刷机。</string>
     <string name="settings_show_banner_collapsed_title">收起卡片中的横幅</string>
     <string name="settings_show_banner_collapsed_desc">在收起的卡片上显示发布封面</string>
     <string name="settings_collapse_h2_title">将 ## 标题折叠为剧透</string>
@@ -104,6 +107,15 @@
     <string name="install_touch_modules_title">触摸模块 (--inject-lgz)</string>
     <string name="install_min_free_mb_title">最小剩余空间 (MIN_FREE_MB)</string>
     <string name="install_layout_type_title">ramdisk 布局类型</string>
+    <string name="install_device_title">目标设备 (--device)</string>
+    <string name="install_device_detected">检测到：%1$s</string>
+    <string name="install_device_unreliable_warn">自动检测返回了“%1$s”，该设备不在此安装包中。请手动选择设备——仍会按安装包进行校验。</string>
+    <string name="install_device_manual_toggle_title">手动选择设备</string>
+    <string name="install_device_manual_toggle_desc">使用此安装包中的代号覆盖自动检测结果</string>
+    <string name="install_device_select_hint">选择设备代号</string>
+    <string name="install_device_from_bundle">来自安装包 (%1$d)：%2$s</string>
+    <string name="install_device_not_in_bundle">设备“%1$s”不在此安装包中。请从安装包的 .lgz 模块中选择一个代号。</string>
+    <string name="action_select_device">选择设备</string>
     <string name="action_start_flash">开始刷写</string>
     <string name="action_build_and_save_downloads">构建并保存到下载目录</string>
     <string name="action_reboot_recovery">重启到 recovery</string>

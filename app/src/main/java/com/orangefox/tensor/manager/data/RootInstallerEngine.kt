@@ -25,6 +25,9 @@ data class PreparedAioEnv(
     val deviceCodename: String,
     val activeSlot: String,
     val availableModuleLgz: File?,
+    val detectedDeviceCodename: String = deviceCodename,
+    val availableDeviceCodenames: List<String> = emptyList(),
+    val moduleLgzByDevice: Map<String, File> = emptyMap(),
 )
 
 data class BackupEntry(
@@ -86,6 +89,7 @@ data class AioInstallConfig(
     val customTouchLgz: File? = null,
     val minFreeMb: Int = 10,
     val layoutType: LayoutTypeOption = LayoutTypeOption.TypeA,
+    val overrideDeviceCodename: String? = null,
 )
 
 sealed interface InstallRunOutcome {
@@ -192,11 +196,67 @@ object RootInstallerEngine {
     }
 
     suspend fun getDeviceOverview(): Pair<String, String> = withContext(Dispatchers.IO) {
-        val dev = readSystemProp("ro.product.device").ifEmpty {
-            runRootCommand("getprop ro.product.device", timeoutSec = 10).second
-        }.trim().ifEmpty { "pixel" }
+        val dev = resolveDeviceCodename().ifEmpty { "pixel" }
         val slot = readActiveSlotSuffix()
         dev to slot
+    }
+
+    /** Global Settings key acting as a test-settings gate. Enable via:
+     *  `adb shell settings put global ofox.manager.test.settings 1` */
+    const val TEST_SETTINGS_GLOBAL_KEY = "ofox.manager.test.settings"
+
+    /** Test-only switch (Settings → Test section): pretend autodetect is broken. */
+    @Volatile
+    var emulateBrokenDevice: Boolean = false
+
+    /** True when the global gate allows showing the test section. */
+    fun isTestSettingsEnabled(context: Context): Boolean {
+        val raw = runCatching {
+            android.provider.Settings.Global.getString(
+                context.contentResolver,
+                TEST_SETTINGS_GLOBAL_KEY,
+            )
+        }.getOrNull()?.trim()?.lowercase(Locale.US) ?: return false
+        return raw == "1" || raw == "true"
+    }
+
+    /**
+     * Multi-prop autodetection chain for #12: stock props are reliable,
+     * but custom ROMs/GSI often leave ro.product.device as generic_arm64.
+     * First non-generic value wins; otherwise first non-blank value.
+     */
+    fun resolveDeviceCodename(): String {
+        if (emulateBrokenDevice) return "generic_arm64"
+        val keys = listOf(
+            "ro.product.device",
+            "ro.build.product",
+            "ro.product.system.device",
+            "ro.product.vendor.device",
+            "ro.product.odm.device",
+            "ro.product.product.device",
+            "ro.product.board",
+        )
+        val values = keys.map { readSystemProp(it).trim() }
+        values.firstOrNull { it.isNotBlank() && !isUnreliableDeviceCodename(it) }?.let { return it }
+        values.firstOrNull { it.isNotBlank() }?.let { return it }
+        val suVal = runRootCommand(
+            "getprop ro.product.device; getprop ro.build.product; getprop ro.product.system.device",
+            timeoutSec = 10,
+        ).second.lineSequence().map { it.trim() }.firstOrNull { it.isNotBlank() } ?: ""
+        return suVal
+    }
+
+    /** generic/emulator/synthetic values that must trigger manual-choice fallback. */
+    fun isUnreliableDeviceCodename(codename: String): Boolean {
+        if (codename.isBlank()) return true
+        val low = codename.lowercase(Locale.US)
+        if (low == "pixel" || low == "unknown") return true
+        return low.startsWith("generic") ||
+            low.startsWith("gsi") ||
+            low.startsWith("emulator") ||
+            low.startsWith("sdk") ||
+            low == "arm64" ||
+            low == "aosp"
     }
 
     /**
@@ -526,10 +586,21 @@ object RootInstallerEngine {
                     IllegalStateException(context.getString(R.string.unpack_err_no_binary))
                 )
 
-            // Look for the touch module <device>.lgz and the modules folder strictly inside the current build
-            val deviceModule = allFiles.firstOrNull { f ->
-                f.name.equals("$deviceCodename.lgz", ignoreCase = true)
-            }
+            // Look for the touch module <device>.lgz and the modules folder strictly inside the current build.
+            // Supported pool is derived from the bundle itself: every <codename>.lgz is a supported device.
+            val moduleLgzByDevice: Map<String, File> = allFiles
+                .filter { f ->
+                    f.isFile && f.name.endsWith(".lgz", ignoreCase = true) &&
+                        !f.name.equals("bin.lgz", ignoreCase = true) &&
+                        !f.name.startsWith("lgz-lean", ignoreCase = true)
+                }
+                .groupBy { it.nameWithoutExtension.lowercase(Locale.US) }
+                .mapValues { (_, files) -> files.first() }
+            val availableDeviceCodenames = moduleLgzByDevice.keys.sorted()
+            val deviceModule = moduleLgzByDevice[deviceCodename.lowercase(Locale.US)]
+                ?: allFiles.firstOrNull { f ->
+                    f.name.equals("$deviceCodename.lgz", ignoreCase = true)
+                }
             val modulesDir = deviceModule?.parentFile
                 ?: workDir.walkTopDown().firstOrNull { it.isDirectory && it.name == "modules" }
                 ?: File(workDir, "bin/modules")
@@ -561,6 +632,9 @@ object RootInstallerEngine {
                 deviceCodename = deviceCodename,
                 activeSlot = activeSlot,
                 availableModuleLgz = deviceModule,
+                detectedDeviceCodename = deviceCodename,
+                availableDeviceCodenames = availableDeviceCodenames,
+                moduleLgzByDevice = moduleLgzByDevice,
             )
             cachedAioKey = cacheKey
             cachedAioEnv = prepared
@@ -587,6 +661,20 @@ object RootInstallerEngine {
         } else {
             config.targetSlot.slots
         }
+
+        // Manual override from advanced options (#12): still validated against the bundle pool.
+        val effectiveDevice = config.overrideDeviceCodename?.trim()?.takeIf { it.isNotEmpty() }
+            ?: env.deviceCodename
+        if (effectiveDevice.isNotEmpty() && env.availableDeviceCodenames.isNotEmpty() &&
+            env.availableDeviceCodenames.none { it.equals(effectiveDevice, ignoreCase = true) }
+        ) {
+            return@withContext InstallRunOutcome.Failure(
+                context.getString(R.string.install_device_not_in_bundle, effectiveDevice),
+                logs,
+            )
+        }
+        val effectiveModuleLgz = env.moduleLgzByDevice[effectiveDevice.lowercase(Locale.US)]
+            ?: env.availableModuleLgz
 
         val stagedOutputs = mutableMapOf<String, File>()
 
@@ -627,14 +715,14 @@ object RootInstallerEngine {
                 append(" -c ${shQuote(env.payloadLz4.absolutePath)}")
                 append(" -o ${shQuote(outputImg.absolutePath)}")
                 append(" --log ${shQuote(logFile.absolutePath)}")
-                if (env.deviceCodename.isNotEmpty()) {
-                    append(" --device ${env.deviceCodename}")
+                if (effectiveDevice.isNotEmpty()) {
+                    append(" --device $effectiveDevice")
                 }
                 if (config.layoutType.cliFlag.isNotEmpty()) {
                     append(" --recovery-is-platform ${config.layoutType.cliFlag}")
                 }
                 when (config.touchMode) {
-                    TouchModuleMode.Auto -> env.availableModuleLgz?.let {
+                    TouchModuleMode.Auto -> effectiveModuleLgz?.let {
                         append(" --inject-lgz ${shQuote(it.absolutePath)}")
                     }
                     TouchModuleMode.CustomFile -> config.customTouchLgz?.let {
@@ -711,7 +799,7 @@ object RootInstallerEngine {
             val errMsg = flashAndVerifySlot(
                 context = context,
                 slot = slot,
-                deviceCodename = env.deviceCodename,
+                deviceCodename = effectiveDevice,
                 imageFile = stagedFile,
                 saveBackupBeforeFlash = config.saveBackupBeforeFlash,
                 checkPartitionSize = false,

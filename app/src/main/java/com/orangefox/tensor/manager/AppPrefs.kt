@@ -76,6 +76,10 @@ class AppPrefs(context: Context) {
         get() = sp.getString(KEY_LAST_NOTIFIED_TAG, "") ?: ""
         set(v) { sp.edit().putString(KEY_LAST_NOTIFIED_TAG, v).apply() }
 
+    var emulateBrokenDevice: Boolean
+        get() = sp.getBoolean(KEY_EMULATE_BROKEN_DEVICE, false)
+        set(v) { sp.edit().putBoolean(KEY_EMULATE_BROKEN_DEVICE, v).apply() }
+
     companion object {
         const val DEFAULT_BLUR = 40f
         const val DEFAULT_TAB = "Releases"
@@ -96,6 +100,7 @@ class AppPrefs(context: Context) {
         private const val KEY_LAST_NOTIFIED_TAG = "last_notified_release_tag"
         private const val KEY_ROOT_CHECK_DONE = "root_check_done"
         private const val KEY_REFUSED_MGR_UPDATE = "refused_manager_update_code"
+        private const val KEY_EMULATE_BROKEN_DEVICE = "emulate_broken_device"
     }
 }
 

@@ -13,6 +13,7 @@ import com.orangefox.tensor.manager.data.BackupEntry
 import com.orangefox.tensor.manager.data.InstallDestinationMode
 import com.orangefox.tensor.manager.data.InstallRunOutcome
 import com.orangefox.tensor.manager.data.LayoutTypeOption
+import com.orangefox.tensor.manager.data.RootInstallerEngine
 import com.orangefox.tensor.manager.data.PreparedAioEnv
 import com.orangefox.tensor.manager.data.TargetSlotOption
 import com.orangefox.tensor.manager.data.TouchModuleMode
@@ -45,8 +46,25 @@ object InstallSubmenuSession {
     var customTouchLgz by mutableStateOf<File?>(null)
     var minFreeMb by mutableFloatStateOf(10f)
     var layoutType by mutableStateOf(LayoutTypeOption.TypeA)
+    var manualDeviceEnabled by mutableStateOf(false)
+    var manualDeviceCodename by mutableStateOf<String?>(null)
     var runOutcome by mutableStateOf<InstallRunOutcome?>(null)
     val consoleLogs = mutableStateListOf<String>()
+
+    fun effectiveDeviceCodename(): String {
+        val manual = manualDeviceCodename?.trim().takeIf { manualDeviceEnabled && !it.isNullOrEmpty() }
+        if (manual != null) return manual
+        return preparedEnv?.deviceCodename ?: ""
+    }
+
+    /** True when autodetect is unreliable or detected codename has no .lgz in this bundle. */
+    fun isDeviceUnmatched(): Boolean {
+        val env = preparedEnv ?: return false
+        if (manualDeviceEnabled) return false
+        if (RootInstallerEngine.isUnreliableDeviceCodename(env.deviceCodename)) return true
+        if (env.availableDeviceCodenames.isEmpty()) return false
+        return env.availableDeviceCodenames.none { it.equals(env.deviceCodename, ignoreCase = true) }
+    }
 
     fun ensureForTarget(target: InstallTargetRequest) {
         if (activeTarget == target) return
@@ -63,6 +81,8 @@ object InstallSubmenuSession {
         customTouchLgz = null
         minFreeMb = 10f
         layoutType = LayoutTypeOption.TypeA
+        manualDeviceEnabled = false
+        manualDeviceCodename = null
         runOutcome = null
         consoleLogs.clear()
     }
@@ -74,6 +94,8 @@ object InstallSubmenuSession {
         preparedEnv = null
         customSourceImg = null
         customTouchLgz = null
+        manualDeviceEnabled = false
+        manualDeviceCodename = null
         runOutcome = null
         consoleLogs.clear()
     }
